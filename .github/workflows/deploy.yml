@@ -150,26 +150,25 @@ jobs:
 
       - name: Create deployment package
         run: |
-          tar -czf finguer-api.tar.gz \
-            --exclude='.git' \
-            --exclude='.github' \
-            --exclude='tests' \
-            --exclude='var' \
-            --exclude='.env.local' \
-            --exclude='.env.*.local' \
-            --exclude='phpunit.xml' \
-            --exclude='phpunit.xml.dist' \
-            --exclude='phpstan.neon' \
-            --exclude='phpstan.neon.dist' \
+          tar -czf "$RUNNER_TEMP/finguer-api.tar.gz" \
+            --exclude='./.git' \
+            --exclude='./.github' \
+            --exclude='./tests' \
+            --exclude='./var' \
+            --exclude='./.env.local' \
+            --exclude='./.env.*.local' \
+            --exclude='./phpunit.xml' \
+            --exclude='./phpunit.xml.dist' \
+            --exclude='./phpstan.neon' \
+            --exclude='./phpstan.neon.dist' \
             .
 
       - name: Upload deployment artifact
         uses: actions/upload-artifact@v4
         with:
           name: finguer-api-production
-          path: finguer-api.tar.gz
+          path: ${{ runner.temp }}/finguer-api.tar.gz
           retention-days: 1
-
 
   # ==========================================================
   # 3. DEPLOY PRODUCTION
@@ -235,7 +234,7 @@ jobs:
 
           mkdir -p "$RELEASE_DIR"
 
-          rm -rf "$RELEASE_DIR"/*
+          find "$RELEASE_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
           tar -xzf "$PACKAGE" -C "$RELEASE_DIR"
 
           command -v rsync >/dev/null 2>&1 || {

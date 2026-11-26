@@ -37,17 +37,7 @@ error_log
 /assets/vendor/
 ###< symfony/asset-mapper ###
 
-
 # Symfony: caché y logs
 /var/
 /!var/
 !/var/.gitignore
-
-# PHPUnit
-/phpunit.xml
-/phpunit.xml.dist
-/.phpunit.result.cache
-
-# PHPStan
-/phpstan.neon
-/phpstan.neon.dist
