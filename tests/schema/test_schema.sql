@@ -1,7 +1,7 @@
 /*M!999999\- enable the sandbox mode */ 
 -- MariaDB dump 10.19-12.3.2-MariaDB, for Linux (x86_64)
 --
--- Host: 127.0.0.1    Database: epgylzqu_parking_finguer_v2_dev
+-- Host: localhost    Database: epgylzqu_parking_finguer_v2_test
 -- ------------------------------------------------------
 -- Server version	12.3.2-MariaDB
 
@@ -100,7 +100,7 @@ CREATE TABLE `facturas` (
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'NO_AUTO_VALUE_ON_ZERO' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER `proteger_facturas_emitidas` BEFORE UPDATE ON `facturas` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `proteger_facturas_emitidas` BEFORE UPDATE ON `facturas` FOR EACH ROW BEGIN
   
   IF OLD.estado = 'emitida' THEN
     IF NEW.subtotal         <> OLD.subtotal
@@ -465,4 +465,4 @@ CREATE TABLE `usuarios_tokens` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-11-26 15:56:30
+-- Dump completed on 2026-11-26 17:15:55
