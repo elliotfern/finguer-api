@@ -1,3 +1,7 @@
 controllers:
+  resource: ../src/Interface/Http/Controller/
+  type: attribute
+
+legacy_controllers:
   resource: ../src/Controller/
   type: attribute

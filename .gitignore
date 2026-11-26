@@ -1,10 +1,53 @@
+# Ignorar archivos y directorios generados por el sistema operativo
+.DS_Store
+Thumbs.db
+/.vscode/
+.gitignore
+error_log
 
-###> symfony/framework-bundle ###
-/.env.local
-/.env.local.php
-/.env.*.local
-/config/secrets/prod/prod.decrypt.private.php
-/public/bundles/
-/var/
+# Ignorar logs y archivos temporales
+/logs/
+/temp/
+/_old/
+/img/
+
+# Ignorar directorio de dependencias (ejemplo para PHP y Composer)
 /vendor/
-###< symfony/framework-bundle ###
+/node_modules/
+
+# Ignorar archivos de configuración local (ejemplo para PHP)
+.env
+.env.dev
+.env.local
+.env.prod.local
+.env.test.local
+.env.test
+
+# Symfony: archivos generados
+/var/cache/
+/var/log/
+/.phpunit.cache/
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
+
+###> symfony/asset-mapper ###
+/public/assets/
+/assets/vendor/
+###< symfony/asset-mapper ###
+
+
+# Symfony: caché y logs
+/var/
+/!var/
+!/var/.gitignore
+
+# PHPUnit
+/phpunit.xml
+/phpunit.xml.dist
+/.phpunit.result.cache
+
+# PHPStan
+/phpstan.neon
+/phpstan.neon.dist
