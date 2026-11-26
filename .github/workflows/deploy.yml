@@ -76,21 +76,16 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-progress --no-scripts
 
-      - name: Wait for MariaDB
+      - name: Check MariaDB connection
         run: |
-          for i in {1..30}; do
-            if mariadb-admin ping \
-              --host=127.0.0.1 \
-              --user=finguer \
-              --password=finguer \
-              --silent; then
-              exit 0
-            fi
-            sleep 2
-          done
-
-          echo "MariaDB did not become ready."
-          exit 1
+          mariadb \
+            --protocol=tcp \
+            --host=127.0.0.1 \
+            --port=3306 \
+            --user=finguer \
+            --password=finguer \
+            finguer_test \
+            --execute="SELECT 1"
 
       - name: Import test database schema
         run: |
