@@ -104,8 +104,12 @@ jobs:
       - name: Validate Symfony container
         run: php bin/console lint:container --env=test
 
-      - name: PHPStan
-        run: vendor/bin/phpstan analyse --no-progress
+      - name: Debug PHPStan configuration
+        run: |
+          pwd
+          ls -la phpstan.neon
+          cat phpstan.neon
+          vendor/bin/phpstan analyse --configuration=phpstan.neon --no-progress src
 
       - name: PHPUnit
         run: vendor/bin/phpunit --bootstrap tests/bootstrap.php tests
