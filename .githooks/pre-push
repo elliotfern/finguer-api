@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+set -e
+
+echo ""
+echo "======================================"
+echo "  FINGUER API - PRE-PUSH CHECKS"
+echo "======================================"
+
+echo ""
+echo "[1/2] Running PHPStan..."
+vendor/bin/phpstan analyse --no-progress
+
+echo ""
+echo "[2/2] Running PHPUnit..."
+vendor/bin/phpunit
+
+echo ""
+echo "All checks passed. Proceeding with push."
