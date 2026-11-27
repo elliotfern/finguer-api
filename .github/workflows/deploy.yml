@@ -97,6 +97,17 @@ jobs:
                     finguer_test \
                     < tests/schema/test_schema.sql
 
+            - name: Import test fixtures
+              env:
+                  MYSQL_PWD: finguer
+              run: |
+                  mysql \
+                    --host=127.0.0.1 \
+                    --port=3306 \
+                    --user=finguer \
+                    finguer_test \
+                    < tests/fixtures/catalogo.sql
+
             - name: Validate YAML configuration
               run: php bin/console lint:yaml config --env=test
 
