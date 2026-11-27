@@ -27,11 +27,22 @@ abstract class HttpIntegrationTestCase extends WebTestCase
             self::fail('No se pudo obtener la conexión DBAL.');
         }
 
+        $expectedDatabase = $_SERVER['TEST_DATABASE_NAME']
+            ?? $_ENV['TEST_DATABASE_NAME']
+            ?? null;
+
+        if (!is_string($expectedDatabase) || '' === trim($expectedDatabase)) {
+            self::fail(
+                'La variable TEST_DATABASE_NAME no está configurada.',
+            );
+        }
+
         $databaseName = $connection->fetchOne('SELECT DATABASE()');
 
-        if ('epgylzqu_parking_finguer_v2_test' !== $databaseName) {
+        if ($expectedDatabase !== $databaseName) {
             self::fail(sprintf(
-                'Los tests HTTP de integración solo pueden ejecutarse sobre epyglzqu_parking_finguer_v2_test. Base de datos actual: %s',
+                'Los tests HTTP de integración solo pueden ejecutarse sobre %s. Base de datos actual: %s',
+                $expectedDatabase,
                 (string) $databaseName,
             ));
         }

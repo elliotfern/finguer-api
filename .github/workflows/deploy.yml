@@ -1,271 +1,269 @@
-
 name: CI/CD Finguer API
 
 on:
-  push:
-    branches:
-      - main
-      - develop
+    push:
+        branches:
+            - main
+            - develop
 
-  pull_request:
-    branches:
-      - main
-      - develop
+    pull_request:
+        branches:
+            - main
+            - develop
 
 permissions:
-  contents: read
+    contents: read
 
 concurrency:
-  group: finguer-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+    group: finguer-${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
 
 env:
-  PHP_VERSION: '8.5'
+    PHP_VERSION: "8.5"
 
 jobs:
+    # ==========================================================
+    # 1. TESTS
+    # ==========================================================
 
-  # ==========================================================
-  # 1. TESTS
-  # ==========================================================
+    tests:
+        name: Tests and static analysis
+        runs-on: ubuntu-latest
 
-  tests:
-    name: Tests and static analysis
-    runs-on: ubuntu-latest
+        services:
+            mariadb:
+                image: mariadb:10.11.19
+                env:
+                    MARIADB_ROOT_PASSWORD: root
+                    MARIADB_DATABASE: finguer_test
+                    MARIADB_USER: finguer
+                    MARIADB_PASSWORD: finguer
+                ports:
+                    - 3306:3306
+                options: >-
+                    --health-cmd="healthcheck.sh --connect --innodb_initialized"
+                    --health-interval=10s
+                    --health-timeout=5s
+                    --health-retries=10
 
-    services:
-      mariadb:
-        image: mariadb:10.11.19
         env:
-          MARIADB_ROOT_PASSWORD: root
-          MARIADB_DATABASE: finguer_test
-          MARIADB_USER: finguer
-          MARIADB_PASSWORD: finguer
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="healthcheck.sh --connect --innodb_initialized"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=10
+            APP_ENV: test
+            DATABASE_URL: "mysql://finguer:finguer@127.0.0.1:3306/finguer_test?serverVersion=10.11.19-MariaDB&charset=utf8mb4"
+            TEST_DATABASE_NAME: finguer_test
+            MAILER_DSN: "null://null"
 
-    env:
-      APP_ENV: test
-      DATABASE_URL: "mysql://finguer:finguer@127.0.0.1:3306/finguer_test?serverVersion=10.11.19-MariaDB&charset=utf8mb4"
-      MAILER_DSN: "null://null"
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+            - name: Setup PHP
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ env.PHP_VERSION }}
+                  extensions: ctype, iconv, intl, mbstring, pdo_mysql, redis
+                  tools: composer:v2
+                  coverage: none
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ env.PHP_VERSION }}
-          extensions: ctype, iconv, intl, mbstring, pdo_mysql, redis
-          tools: composer:v2
-          coverage: none
+            - name: Install MariaDB client
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y mariadb-client
 
-      - name: Install MariaDB client
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y mariadb-client
+            - name: Validate Composer configuration
+              run: composer validate --no-check-publish
 
-      - name: Validate Composer configuration
-        run: composer validate --no-check-publish
+            - name: Install dependencies
+              run: composer install --prefer-dist --no-interaction --no-progress --no-scripts
 
-      - name: Install dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress --no-scripts
+            - name: Check MariaDB connection
+              env:
+                  MYSQL_PWD: finguer
+              run: |
+                  mysql \
+                    --host=127.0.0.1 \
+                    --port=3306 \
+                    --user=finguer \
+                    finguer_test \
+                    --execute="SELECT 1"
 
-      - name: Check MariaDB connection
-        env:
-          MYSQL_PWD: finguer
-        run: |
-          mysql \
-            --host=127.0.0.1 \
-            --port=3306 \
-            --user=finguer \
-            finguer_test \
-            --execute="SELECT 1"
+            - name: Import test database schema
+              env:
+                  MYSQL_PWD: finguer
+              run: |
+                  mysql \
+                    --host=127.0.0.1 \
+                    --port=3306 \
+                    --user=finguer \
+                    finguer_test \
+                    < tests/schema/test_schema.sql
 
-      - name: Import test database schema
-        env:
-          MYSQL_PWD: finguer
-        run: |
-          mysql \
-            --host=127.0.0.1 \
-            --port=3306 \
-            --user=finguer \
-            finguer_test \
-            < tests/schema/test_schema.sql
+            - name: Validate YAML configuration
+              run: php bin/console lint:yaml config --env=test
 
-      - name: Validate YAML configuration
-        run: php bin/console lint:yaml config --env=test
+            - name: Validate Symfony container
+              run: php bin/console lint:container --env=test
 
-      - name: Validate Symfony container
-        run: php bin/console lint:container --env=test
+            - name: Debug PHPStan configuration
+              run: |
+                  pwd
+                  ls -la phpstan.neon
+                  cat phpstan.neon
+                  vendor/bin/phpstan analyse --configuration=phpstan.neon --no-progress src
 
-      - name: Debug PHPStan configuration
-        run: |
-          pwd
-          ls -la phpstan.neon
-          cat phpstan.neon
-          vendor/bin/phpstan analyse --configuration=phpstan.neon --no-progress src
+            - name: PHPUnit
+              run: vendor/bin/phpunit --bootstrap tests/bootstrap.php tests
 
-      - name: PHPUnit
-        run: vendor/bin/phpunit --bootstrap tests/bootstrap.php tests
+    # ==========================================================
+    # 2. BUILD
+    # ==========================================================
 
+    build:
+        name: Build production package
+        runs-on: ubuntu-latest
+        needs: tests
 
-  # ==========================================================
-  # 2. BUILD
-  # ==========================================================
+        if: github.event_name == 'push'
 
-  build:
-    name: Build production package
-    runs-on: ubuntu-latest
-    needs: tests
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
 
-    if: github.event_name == 'push'
+            - name: Setup PHP
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ env.PHP_VERSION }}
+                  extensions: ctype, iconv, intl, mbstring, pdo_mysql, redis
+                  tools: composer:v2
+                  coverage: none
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+            - name: Install production dependencies
+              run: |
+                  composer install \
+                    --no-dev \
+                    --prefer-dist \
+                    --no-interaction \
+                    --no-progress \
+                    --no-scripts \
+                    --optimize-autoloader
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ env.PHP_VERSION }}
-          extensions: ctype, iconv, intl, mbstring, pdo_mysql, redis
-          tools: composer:v2
-          coverage: none
+            - name: Create deployment package
+              run: |
+                  tar -czf "$RUNNER_TEMP/finguer-api.tar.gz" \
+                    --exclude='./.git' \
+                    --exclude='./.github' \
+                    --exclude='./tests' \
+                    --exclude='./var' \
+                    --exclude='./.env.local' \
+                    --exclude='./.env.*.local' \
+                    --exclude='./phpunit.xml' \
+                    --exclude='./phpunit.xml.dist' \
+                    --exclude='./phpstan.neon' \
+                    --exclude='./phpstan.neon.dist' \
+                    .
 
-      - name: Install production dependencies
-        run: |
-          composer install \
-            --no-dev \
-            --prefer-dist \
-            --no-interaction \
-            --no-progress \
-            --no-scripts \
-            --optimize-autoloader
+            - name: Upload deployment artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: finguer-api-production
+                  path: ${{ runner.temp }}/finguer-api.tar.gz
+                  retention-days: 1
 
-      - name: Create deployment package
-        run: |
-          tar -czf "$RUNNER_TEMP/finguer-api.tar.gz" \
-            --exclude='./.git' \
-            --exclude='./.github' \
-            --exclude='./tests' \
-            --exclude='./var' \
-            --exclude='./.env.local' \
-            --exclude='./.env.*.local' \
-            --exclude='./phpunit.xml' \
-            --exclude='./phpunit.xml.dist' \
-            --exclude='./phpstan.neon' \
-            --exclude='./phpstan.neon.dist' \
-            .
+    # ==========================================================
+    # 3. DEPLOY PRODUCTION
+    # ==========================================================
 
-      - name: Upload deployment artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: finguer-api-production
-          path: ${{ runner.temp }}/finguer-api.tar.gz
-          retention-days: 1
+    deploy-production:
+        name: Deploy production
+        runs-on: ubuntu-latest
+        needs:
+            - tests
+            - build
 
-  # ==========================================================
-  # 3. DEPLOY PRODUCTION
-  # ==========================================================
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
-  deploy-production:
-    name: Deploy production
-    runs-on: ubuntu-latest
-    needs:
-      - tests
-      - build
+        steps:
+            - name: Download deployment artifact
+              uses: actions/download-artifact@v4
+              with:
+                  name: finguer-api-production
 
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+            - name: Setup SSH
+              env:
+                  SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+              run: |
+                  mkdir -p ~/.ssh
+                  chmod 700 ~/.ssh
 
-    steps:
-      - name: Download deployment artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: finguer-api-production
+                  printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+                  chmod 600 ~/.ssh/id_ed25519
 
-      - name: Setup SSH
-        env:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-        run: |
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
+                  ssh-keyscan -H 87.98.230.129 >> ~/.ssh/known_hosts
+                  chmod 600 ~/.ssh/known_hosts
 
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
+            - name: Upload package
+              run: |
+                  ssh \
+                    -o BatchMode=yes \
+                    -o IdentitiesOnly=yes \
+                    -i ~/.ssh/id_ed25519 \
+                    epgylzqu@87.98.230.129 \
+                    'mkdir -p /home/epgylzqu/deploy/finguer'
 
-          ssh-keyscan -H 87.98.230.129 >> ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/known_hosts
+                  scp \
+                    -o BatchMode=yes \
+                    -o IdentitiesOnly=yes \
+                    -i ~/.ssh/id_ed25519 \
+                    finguer-api.tar.gz \
+                    epgylzqu@87.98.230.129:/home/epgylzqu/deploy/finguer/finguer-api.tar.gz
 
-      - name: Upload package
-        run: |
-          ssh \
-            -o BatchMode=yes \
-            -o IdentitiesOnly=yes \
-            -i ~/.ssh/id_ed25519 \
-            epgylzqu@87.98.230.129 \
-            'mkdir -p /home/epgylzqu/deploy/finguer'
+            - name: Extract and deploy
+              run: |
+                  ssh \
+                    -o BatchMode=yes \
+                    -o IdentitiesOnly=yes \
+                    -i ~/.ssh/id_ed25519 \
+                    epgylzqu@87.98.230.129 'bash -s' <<'REMOTE'
 
-          scp \
-            -o BatchMode=yes \
-            -o IdentitiesOnly=yes \
-            -i ~/.ssh/id_ed25519 \
-            finguer-api.tar.gz \
-            epgylzqu@87.98.230.129:/home/epgylzqu/deploy/finguer/finguer-api.tar.gz
+                  set -euo pipefail
 
-      - name: Extract and deploy
-        run: |
-          ssh \
-            -o BatchMode=yes \
-            -o IdentitiesOnly=yes \
-            -i ~/.ssh/id_ed25519 \
-            epgylzqu@87.98.230.129 'bash -s' <<'REMOTE'
+                  APP_DIR="/home/epgylzqu/api_finguer_com"
+                  RELEASE_DIR="/home/epgylzqu/deploy/finguer/release"
+                  PACKAGE="/home/epgylzqu/deploy/finguer/finguer-api.tar.gz"
 
-          set -euo pipefail
+                  mkdir -p "$RELEASE_DIR"
 
-          APP_DIR="/home/epgylzqu/api_finguer_com"
-          RELEASE_DIR="/home/epgylzqu/deploy/finguer/release"
-          PACKAGE="/home/epgylzqu/deploy/finguer/finguer-api.tar.gz"
+                  find "$RELEASE_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+                  tar -xzf "$PACKAGE" -C "$RELEASE_DIR"
 
-          mkdir -p "$RELEASE_DIR"
+                  command -v rsync >/dev/null 2>&1 || {
+                      echo "ERROR: rsync is not installed on the server."
+                      exit 1
+                  }
 
-          find "$RELEASE_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-          tar -xzf "$PACKAGE" -C "$RELEASE_DIR"
+                  rsync -a --delete \
+                    --exclude='.git/' \
+                    --exclude='.env.local' \
+                    --exclude='.env.*.local' \
+                    --exclude='var/' \
+                    --exclude='public/.well-known/' \
+                    --exclude='public/error_log' \
+                    "$RELEASE_DIR/" \
+                    "$APP_DIR/"
 
-          command -v rsync >/dev/null 2>&1 || {
-              echo "ERROR: rsync is not installed on the server."
-              exit 1
-          }
+                  cd "$APP_DIR"
 
-          rsync -a --delete \
-            --exclude='.git/' \
-            --exclude='.env.local' \
-            --exclude='.env.*.local' \
-            --exclude='var/' \
-            --exclude='public/.well-known/' \
-            --exclude='public/error_log' \
-            "$RELEASE_DIR/" \
-            "$APP_DIR/"
+                  php bin/console cache:clear --env=prod --no-debug
+                  php bin/console cache:warmup --env=prod --no-debug
 
-          cd "$APP_DIR"
+                  php bin/console about --env=prod
 
-          php bin/console cache:clear --env=prod --no-debug
-          php bin/console cache:warmup --env=prod --no-debug
+                  rm -rf "$RELEASE_DIR"
+                  rm -f "$PACKAGE"
 
-          php bin/console about --env=prod
+                  echo "Finguer API deployed successfully."
 
-          rm -rf "$RELEASE_DIR"
-          rm -f "$PACKAGE"
+                  REMOTE
 
-          echo "Finguer API deployed successfully."
-
-          REMOTE
-
-      - name: Remove SSH credentials
-        if: always()
-        run: rm -rf ~/.ssh
+            - name: Remove SSH credentials
+              if: always()
+              run: rm -rf ~/.ssh
