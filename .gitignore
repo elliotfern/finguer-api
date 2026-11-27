@@ -1,15 +1,12 @@
 # Ignorar archivos y directorios generados por el sistema operativo
 .DS_Store
 Thumbs.db
-/.vscode/
 .gitignore
 error_log
 
 # Ignorar logs y archivos temporales
 /logs/
 /temp/
-/_old/
-/img/
 
 # Ignorar directorio de dependencias (ejemplo para PHP y Composer)
 /vendor/
@@ -27,6 +24,7 @@ error_log
 /var/cache/
 /var/log/
 /.phpunit.cache/
+
 ###> phpunit/phpunit ###
 /phpunit.xml
 /.phpunit.cache/
@@ -41,3 +39,7 @@ error_log
 /var/
 /!var/
 !/var/.gitignore
+###> friendsofphp/php-cs-fixer ###
+/.php-cs-fixer.php
+/.php-cs-fixer.cache
+###< friendsofphp/php-cs-fixer ###
