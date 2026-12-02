@@ -48,6 +48,7 @@ jobs:
 
         env:
             APP_ENV: test
+            TOKEN: "test-only-secret-for-phpunit-do-not-use-in-production-123456789"
             DATABASE_URL: "mysql://finguer:finguer@127.0.0.1:3306/finguer_test?serverVersion=10.11.19-MariaDB&charset=utf8mb4"
             TEST_DATABASE_NAME: finguer_test
             MAILER_DSN: "null://null"
