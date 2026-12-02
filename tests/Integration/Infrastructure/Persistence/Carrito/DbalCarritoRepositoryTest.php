@@ -64,9 +64,9 @@ final class DbalCarritoRepositoryTest extends IntegrationTestCase
         ];
     }
 
-    public function test_guardar_y_recuperar_carrito_por_session(): void
+    public function testGuardarYRecuperarCarritoPorSession(): void
     {
-        $session = 'test_session_' . uniqid();
+        $session = 'test_session_'.uniqid();
 
         $carrito = Carrito::crear(
             $session,
@@ -88,9 +88,9 @@ final class DbalCarritoRepositoryTest extends IntegrationTestCase
         self::assertSame($carrito->hash(), $recuperado->hash());
     }
 
-    public function test_recupera_seleccion_correctamente(): void
+    public function testRecuperaSeleccionCorrectamente(): void
     {
-        $session = 'test_session_' . uniqid();
+        $session = 'test_session_'.uniqid();
 
         $carrito = Carrito::crear(
             $session,
@@ -115,9 +115,9 @@ final class DbalCarritoRepositoryTest extends IntegrationTestCase
         );
     }
 
-    public function test_recupera_lineas_correctamente(): void
+    public function testRecuperaLineasCorrectamente(): void
     {
-        $session = 'test_session_' . uniqid();
+        $session = 'test_session_'.uniqid();
 
         $carrito = Carrito::crear(
             $session,
@@ -136,9 +136,9 @@ final class DbalCarritoRepositoryTest extends IntegrationTestCase
         self::assertSame(121.0, $recuperado->lineas()[0]->total);
     }
 
-    public function test_guardar_dos_veces_actualiza_la_misma_session(): void
+    public function testGuardarDosVecesActualizaLaMismaSession(): void
     {
-        $session = 'test_session_' . uniqid();
+        $session = 'test_session_'.uniqid();
 
         $carritoInicial = Carrito::crear(
             $session,
@@ -181,10 +181,10 @@ final class DbalCarritoRepositoryTest extends IntegrationTestCase
         );
     }
 
-    public function test_buscar_session_inexistente_devuelve_null(): void
+    public function testBuscarSessionInexistenteDevuelveNull(): void
     {
         $resultado = $this->repository->findBySession(
-            'sesion-que-no-existe-' . uniqid(),
+            'sesion-que-no-existe-'.uniqid(),
         );
 
         self::assertNull($resultado);

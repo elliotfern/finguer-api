@@ -15,8 +15,7 @@ final class ConfiguracionReservaController
     public function __construct(
         private readonly ObtenerConfiguracionReserva $obtenerConfiguracion,
         private readonly ApiResponseFactory $responseFactory,
-    ) {
-    }
+    ) {}
 
     #[Route(
         '/api/catalogo/get/configuracion-reserva',

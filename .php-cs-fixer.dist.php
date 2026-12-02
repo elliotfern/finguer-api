@@ -6,7 +6,8 @@ $finder = PhpCsFixer\Finder::create()
     ->in(__DIR__ . '/src')
     ->in(__DIR__ . '/tests')
     ->exclude('var')
-    ->exclude('vendor');
+    ->exclude('vendor')
+    ->exclude('Infrastructure/Pago/Vendor');
 
 return (new PhpCsFixer\Config())
     ->setRiskyAllowed(true)

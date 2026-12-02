@@ -15,7 +15,7 @@ class ObtenerHorasDisponiblesTest extends TestCase
         $this->useCase = new ObtenerHorasDisponibles();
     }
 
-    public function test_horas_finguer_class(): void
+    public function testHorasFinguerClass(): void
     {
         $dto = new ObtenerHorasDisponiblesDTO('RESERVA_FINGUER', '2026-06-15');
         $horas = $this->useCase->execute($dto);
@@ -25,7 +25,7 @@ class ObtenerHorasDisponiblesTest extends TestCase
         $this->assertNotEmpty($horas);
     }
 
-    public function test_horas_gold_class(): void
+    public function testHorasGoldClass(): void
     {
         $dto = new ObtenerHorasDisponiblesDTO(
             'RESERVA_FINGUER_GOLD',
@@ -39,7 +39,7 @@ class ObtenerHorasDisponiblesTest extends TestCase
         $this->assertNotContains('23:30', $horas);
     }
 
-    public function test_horas_reducidas_en_nochebuena(): void
+    public function testHorasReducidasEnNochebuena(): void
     {
         $dto = new ObtenerHorasDisponiblesDTO('RESERVA_FINGUER', '2026-12-24');
         $horas = $this->useCase->execute($dto);

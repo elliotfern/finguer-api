@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace App\Application\Shared\Schema;
 
-use RuntimeException;
-
-final class SchemaValidationException extends RuntimeException
+final class SchemaValidationException extends \RuntimeException
 {
     /**
      * @param array<array-key, mixed> $errors
      */
     public function __construct(
-        private readonly array $errors
+        private readonly array $errors,
     ) {
         parent::__construct('Error de validación.');
     }

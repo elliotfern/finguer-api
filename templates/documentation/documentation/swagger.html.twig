@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Finguer API - Documentación</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ asset('bundles/nelmioapidoc/swagger-ui/swagger-ui.css') }}"
+    >
+</head>
+<body>
+    <div id="swagger-ui"></div>
+
+    <script src="{{ asset('bundles/nelmioapidoc/swagger-ui/swagger-ui-bundle.js') }}"></script>
+    <script src="{{ asset('bundles/nelmioapidoc/swagger-ui/swagger-ui-standalone-preset.js') }}"></script>
+
+    <script>
+        window.onload = () => {
+            SwaggerUIBundle({
+                url: '{{ path('app.swagger') }}',
+                dom_id: '#swagger-ui',
+                deepLinking: true,
+                persistAuthorization: true,
+                withCredentials: true,
+                presets: [
+                    SwaggerUIBundle.presets.apis,
+                    SwaggerUIStandalonePreset,
+                ],
+                plugins: [
+                    SwaggerUIBundle.plugins.DownloadUrl,
+                ],
+                layout: 'StandaloneLayout',
+            });
+        };
+    </script>
+</body>
+</html>

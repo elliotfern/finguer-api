@@ -19,7 +19,6 @@ final class ObtenerConfiguracionReserva
      *     horas_gold_class: list<string>
      * }
      */
-
     public function execute(): array
     {
         return [

@@ -16,8 +16,7 @@ final class ObtenerCarritoController
     public function __construct(
         private readonly ObtenerCarritoUseCase $obtenerCarrito,
         private readonly ApiResponseFactory $responseFactory,
-    ) {
-    }
+    ) {}
 
     #[Route(
         '/api/carrito/get',

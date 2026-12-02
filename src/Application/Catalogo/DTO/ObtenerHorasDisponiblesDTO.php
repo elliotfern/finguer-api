@@ -9,12 +9,11 @@ final class ObtenerHorasDisponiblesDTO
     public function __construct(
         public readonly string $tipoReserva,
         public readonly string $fecha,
-    ) {
-    }
+    ) {}
 
     /**
-    * @param array{tipo_reserva: string, fecha: string} $data
-    */
+     * @param array{tipo_reserva: string, fecha: string} $data
+     */
     public static function fromArray(array $data): self
     {
         return new self(

@@ -10,18 +10,13 @@ use App\Domain\Carrito\ValueObjects\SeleccionReserva;
 use App\Domain\Catalogo\Rules\ReglasReserva;
 use App\Domain\Catalogo\ValueObjects\LineaPrecio;
 use App\Infrastructure\Persistence\Database\Tables;
-use DateTimeImmutable;
-use DateTimeZone;
 use Doctrine\DBAL\Connection;
-use JsonException;
-use RuntimeException;
 
 final class DbalCarritoRepository implements CarritoRepositoryInterface
 {
     public function __construct(
         private readonly Connection $connection,
-    ) {
-    }
+    ) {}
 
     public function findBySession(string $session): ?Carrito
     {
@@ -46,7 +41,7 @@ final class DbalCarritoRepository implements CarritoRepositoryInterface
             ['session' => $session],
         );
 
-        if ($row === false) {
+        if (false === $row) {
             return null;
         }
 
@@ -57,21 +52,16 @@ final class DbalCarritoRepository implements CarritoRepositoryInterface
                 512,
                 JSON_THROW_ON_ERROR,
             );
-        } catch (JsonException $exception) {
-            throw new RuntimeException(
-                "Snapshot de carrito inválido para session: {$session}",
-                previous: $exception,
-            );
+        } catch (\JsonException $exception) {
+            throw new \RuntimeException("Snapshot de carrito inválido para session: {$session}", previous: $exception);
         }
 
         if (!is_array($snapshot)) {
-            throw new RuntimeException(
-                "Snapshot de carrito inválido para session: {$session}",
-            );
+            throw new \RuntimeException("Snapshot de carrito inválido para session: {$session}");
         }
 
         $seleccionData = $this->getArrayValue($snapshot, 'seleccion');
-        $timezone = new DateTimeZone(ReglasReserva::TIMEZONE);
+        $timezone = new \DateTimeZone(ReglasReserva::TIMEZONE);
 
         $seleccion = new SeleccionReserva(
             tipoReserva: (string) ($seleccionData['tipoReserva'] ?? ''),
@@ -79,11 +69,11 @@ final class DbalCarritoRepository implements CarritoRepositoryInterface
             seguroCancelacion: (bool) (
                 $seleccionData['seguroCancelacion'] ?? false
             ),
-            fechaEntrada: new DateTimeImmutable(
+            fechaEntrada: new \DateTimeImmutable(
                 (string) ($seleccionData['fechaEntrada'] ?? 'now'),
                 $timezone,
             ),
-            fechaSalida: new DateTimeImmutable(
+            fechaSalida: new \DateTimeImmutable(
                 (string) ($seleccionData['fechaSalida'] ?? 'now'),
                 $timezone,
             ),
@@ -96,9 +86,7 @@ final class DbalCarritoRepository implements CarritoRepositoryInterface
 
         foreach ($lineasData as $lineaData) {
             if (!is_array($lineaData)) {
-                throw new RuntimeException(
-                    "Línea de carrito inválida para session: {$session}",
-                );
+                throw new \RuntimeException("Línea de carrito inválida para session: {$session}");
             }
 
             $lineas[] = new LineaPrecio(
@@ -122,7 +110,7 @@ final class DbalCarritoRepository implements CarritoRepositoryInterface
             totalConIva: (float) $row['total_con_iva'],
             hash: (string) $row['hash'],
             updatedAt: $row['updated_at']
-                ? new DateTimeImmutable((string) $row['updated_at'])
+                ? new \DateTimeImmutable((string) $row['updated_at'])
                 : null,
         );
     }

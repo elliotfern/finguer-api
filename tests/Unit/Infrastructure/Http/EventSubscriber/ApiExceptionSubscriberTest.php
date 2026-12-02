@@ -14,16 +14,16 @@ use App\Domain\Reserva\Exception\ReservaNotFoundException;
 use App\Infrastructure\Http\EventSubscriber\ApiExceptionSubscriber;
 use App\Infrastructure\Http\Message\ApiMessages;
 use App\Infrastructure\Http\Response\ApiResponseFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
-use Symfony\Component\HttpKernel\HttpKernelInterface;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 final class ApiExceptionSubscriberTest extends TestCase
 {
@@ -41,7 +41,7 @@ final class ApiExceptionSubscriberTest extends TestCase
     public function testHandlesKnownExceptions(
         \Throwable $exception,
         int $expectedStatus,
-        string $expectedMessage
+        string $expectedMessage,
     ): void {
         $event = $this->createExceptionEvent($exception, '/api/test');
 
@@ -155,7 +155,7 @@ final class ApiExceptionSubscriberTest extends TestCase
 
     private function createExceptionEvent(
         \Throwable $exception,
-        string $path
+        string $path,
     ): ExceptionEvent {
         $request = Request::create($path);
 
@@ -251,7 +251,7 @@ final class ApiExceptionSubscriberTest extends TestCase
     private function assertHttpExceptionResponse(
         \Throwable $exception,
         int $expectedStatus,
-        string $expectedMessageKey
+        string $expectedMessageKey,
     ): void {
         $event = $this->createExceptionEvent($exception, '/api/test');
 

@@ -12,10 +12,10 @@ final class ObtenerHorasDisponibles
     /**
      * @return list<string>
      */
-
     public function execute(ObtenerHorasDisponiblesDTO $dto): array
     {
         $fecha = new \DateTimeImmutable($dto->fecha);
+
         return HorariosReserva::horasDisponibles($dto->tipoReserva, $fecha);
     }
 }

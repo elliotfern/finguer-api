@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 
 class ObtenerConfiguracionReservaTest extends TestCase
 {
-    public function test_devuelve_configuracion_completa(): void
+    public function testDevuelveConfiguracionCompleta(): void
     {
         $useCase = new ObtenerConfiguracionReserva();
         $config = $useCase->execute();
@@ -20,7 +20,7 @@ class ObtenerConfiguracionReservaTest extends TestCase
         $this->assertArrayHasKey('horas_gold_class', $config);
     }
 
-    public function test_fecha_maxima_correcta(): void
+    public function testFechaMaximaCorrecta(): void
     {
         $useCase = new ObtenerConfiguracionReserva();
         $config = $useCase->execute();

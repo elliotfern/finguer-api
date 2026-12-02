@@ -10,21 +10,16 @@ use App\Domain\Catalogo\Rules\HorariosReserva;
 use App\Domain\Catalogo\Rules\ReglasReserva;
 use App\Infrastructure\Http\Message\ApiMessages;
 use App\Infrastructure\Http\Response\ApiResponseFactory;
-use DateTimeImmutable;
-use DateTimeZone;
-use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
-use Throwable;
 
 final class HorasDisponiblesController
 {
     public function __construct(
         private readonly ObtenerHorasDisponibles $obtenerHoras,
         private readonly ApiResponseFactory $responseFactory,
-    ) {
-    }
+    ) {}
 
     #[Route(
         '/api/catalogo/get/horas-disponibles',
@@ -42,9 +37,7 @@ final class HorasDisponiblesController
         );
 
         if ('' === $tipoReserva) {
-            throw new InvalidArgumentException(
-                'Falta el parámetro tipoReserva.',
-            );
+            throw new \InvalidArgumentException('Falta el parámetro tipoReserva.');
         }
 
         if (!in_array(
@@ -55,26 +48,20 @@ final class HorasDisponiblesController
             ],
             true,
         )) {
-            throw new InvalidArgumentException(
-                sprintf('Tipo de reserva no válido: %s', $tipoReserva),
-            );
+            throw new \InvalidArgumentException(sprintf('Tipo de reserva no válido: %s', $tipoReserva));
         }
 
         if ('' === $fechaStr) {
-            throw new InvalidArgumentException(
-                'Falta el parámetro fecha.',
-            );
+            throw new \InvalidArgumentException('Falta el parámetro fecha.');
         }
 
         try {
-            $fecha = new DateTimeImmutable(
+            $fecha = new \DateTimeImmutable(
                 $fechaStr,
-                new DateTimeZone(ReglasReserva::TIMEZONE),
+                new \DateTimeZone(ReglasReserva::TIMEZONE),
             );
-        } catch (Throwable) {
-            throw new InvalidArgumentException(
-                'Formato de fecha no válido. Utiliza YYYY-MM-DD.',
-            );
+        } catch (\Throwable) {
+            throw new \InvalidArgumentException('Formato de fecha no válido. Utiliza YYYY-MM-DD.');
         }
 
         $fechaNormalizada = $fecha->format('Y-m-d');

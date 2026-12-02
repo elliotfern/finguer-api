@@ -27,8 +27,7 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
     public function __construct(
         private readonly ApiResponseFactory $responseFactory,
         private readonly LoggerInterface $logger,
-    ) {
-    }
+    ) {}
 
     public static function getSubscribedEvents(): array
     {
@@ -150,7 +149,6 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
             return;
         }
 
-
         if ($exception instanceof \InvalidArgumentException) {
             if ('NOT_FOUND' === $exception->getMessage()) {
                 $event->setResponse(
@@ -174,7 +172,6 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
 
             return;
         }
-
 
         if ($exception instanceof HttpExceptionInterface) {
             $statusCode = $exception->getStatusCode();

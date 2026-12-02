@@ -24,3 +24,26 @@ services:
 
     App\Domain\Catalogo\Repository\ServicioRepositoryInterface: '@App\Infrastructure\Persistence\Catalogo\DbalServicioRepository'
     App\Domain\Carrito\Repository\CarritoRepositoryInterface: '@App\Infrastructure\Persistence\Carrito\DbalCarritoRepository'
+    App\Domain\Reserva\Repository\ReservaRepositoryInterface: '@App\Infrastructure\Persistence\Reserva\DbalReservaRepository'
+    App\Domain\Reserva\Service\LocalizadorGeneratorInterface: '@App\Infrastructure\Persistence\Reserva\DbalLocalizadorGenerator'
+    App\Domain\Reserva\Service\VerificadorFacturaInterface: '@App\Infrastructure\Persistence\Reserva\DbalVerificadorFactura'
+    App\Domain\Usuario\Repository\UsuarioRepositoryInterface: '@App\Infrastructure\Persistence\Usuario\DbalUsuarioRepository'
+    App\Domain\Usuario\Repository\AbonoRepositoryInterface: '@App\Infrastructure\Persistence\Usuario\DbalAbonoRepository'
+
+    App\Infrastructure\Security\JwtTokenService:
+        arguments:
+            $secret: "%env(TOKEN)%"
+
+    App\Application\Shared\Transaction\TransactionManagerInterface:
+        alias: App\Infrastructure\Persistence\Database\DbalTransactionManager
+
+    App\Domain\Pago\Service\PasarelaPagoInterface: '@App\Infrastructure\Pago\Redsys\RedsysPasarelaPago'
+
+    App\Infrastructure\Pago\Redsys\RedsysPasarelaPago:
+        arguments:
+            $merchantCode: "%env(string:REDSYS_MERCHANT_CODE)%"
+            $terminal: "%env(string:REDSYS_TERMINAL)%"
+            $secretKey: "%env(string:REDSYS_SECRET_KEY)%"
+            $merchantUrl: "%env(string:REDSYS_MERCHANT_URL)%"
+            $urlOk: "%env(string:REDSYS_URL_OK)%"
+            $urlKo: "%env(string:REDSYS_URL_KO)%"

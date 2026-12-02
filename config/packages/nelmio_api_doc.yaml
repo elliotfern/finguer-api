@@ -1,0 +1,20 @@
+nelmio_api_doc:
+    type_info: true
+
+    documentation:
+        info:
+            title: Finguer API
+            description: API REST de la plataforma Finguer.
+            version: 1.0.0
+
+        components:
+            securitySchemes:
+                CookieAuth:
+                    type: apiKey
+                    in: cookie
+                    name: token
+
+    areas:
+        default:
+            path_patterns:
+                - '^/api(?!/doc(?:\.|$))'

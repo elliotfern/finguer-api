@@ -14,8 +14,7 @@ final class DbalServicioRepository implements ServicioRepositoryInterface
 {
     public function __construct(
         private readonly Connection $connection,
-    ) {
-    }
+    ) {}
 
     public function findByCodigo(CodigoServicio $codigo): ?Servicio
     {

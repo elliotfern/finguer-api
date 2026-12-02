@@ -21,7 +21,7 @@ final class DbalServicioRepositoryTest extends IntegrationTestCase
         $this->repository = new DbalServicioRepository($this->connection);
     }
 
-    public function test_find_by_codigo_existente(): void
+    public function testFindByCodigoExistente(): void
     {
         $servicio = $this->repository->findByCodigo(
             CodigoServicio::fromString('RESERVA_FINGUER'),
@@ -33,7 +33,7 @@ final class DbalServicioRepositoryTest extends IntegrationTestCase
         self::assertSame(TipoServicio::Parking, $servicio->tipo());
     }
 
-    public function test_find_by_codigo_inexistente(): void
+    public function testFindByCodigoInexistente(): void
     {
         $servicio = $this->repository->findByCodigo(
             CodigoServicio::fromString('CODIGO_INEXISTENTE'),
@@ -42,7 +42,7 @@ final class DbalServicioRepositoryTest extends IntegrationTestCase
         self::assertNull($servicio);
     }
 
-    public function test_find_all_activos(): void
+    public function testFindAllActivos(): void
     {
         $servicios = $this->repository->findAllActivos();
 
@@ -54,7 +54,7 @@ final class DbalServicioRepositoryTest extends IntegrationTestCase
         }
     }
 
-    public function test_find_by_tipo_parking(): void
+    public function testFindByTipoParking(): void
     {
         $servicios = $this->repository->findByTipo('parking');
 
@@ -65,7 +65,7 @@ final class DbalServicioRepositoryTest extends IntegrationTestCase
         }
     }
 
-    public function test_precio_parking_calculado_correctamente(): void
+    public function testPrecioParkingCalculadoCorrectamente(): void
     {
         $servicio = $this->repository->findByCodigo(
             CodigoServicio::fromString('RESERVA_FINGUER'),

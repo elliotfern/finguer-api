@@ -7,18 +7,16 @@ namespace App\Application\Catalogo\Schema;
 class CatalogoSchema
 {
     /**
-       * @return array{
-       *     tipo_reserva: array{rules: string, label: string},
-       *     fecha: array{rules: string, label: string}
-       * }
-       */
-
+     * @return array{
+     *     tipo_reserva: array{rules: string, label: string},
+     *     fecha: array{rules: string, label: string}
+     * }
+     */
     public static function horasDisponibles(): array
     {
         return [
             'tipo_reserva' => [
-                'rules' =>
-                    'required|string|in:RESERVA_FINGUER,RESERVA_FINGUER_GOLD',
+                'rules' => 'required|string|in:RESERVA_FINGUER,RESERVA_FINGUER_GOLD',
                 'label' => 'Tipo de reserva',
             ],
             'fecha' => [
