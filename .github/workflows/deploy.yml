@@ -176,12 +176,112 @@ jobs:
             - name: Upload deployment artifact
               uses: actions/upload-artifact@v4
               with:
-                  name: finguer-api-production
+                  name: finguer-api
                   path: ${{ runner.temp }}/finguer-api.tar.gz
                   retention-days: 1
 
     # ==========================================================
-    # 3. DEPLOY PRODUCTION
+    # 3. DEPLOY STAGING
+    # ==========================================================
+
+    deploy-staging:
+        name: Deploy staging
+        runs-on: ubuntu-latest
+        needs:
+            - tests
+            - build
+
+        if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+
+        steps:
+            - name: Download deployment artifact
+              uses: actions/download-artifact@v4
+              with:
+                  name: finguer-api
+
+            - name: Setup SSH
+              env:
+                  SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+              run: |
+                  mkdir -p ~/.ssh
+                  chmod 700 ~/.ssh
+
+                  printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+                  chmod 600 ~/.ssh/id_ed25519
+
+                  ssh-keyscan -H 87.98.230.129 >> ~/.ssh/known_hosts
+                  chmod 600 ~/.ssh/known_hosts
+
+            - name: Upload package
+              run: |
+                  ssh \
+                    -o BatchMode=yes \
+                    -o IdentitiesOnly=yes \
+                    -i ~/.ssh/id_ed25519 \
+                    epgylzqu@87.98.230.129 \
+                    'mkdir -p /home/epgylzqu/deploy/finguer-staging'
+
+                  scp \
+                    -o BatchMode=yes \
+                    -o IdentitiesOnly=yes \
+                    -i ~/.ssh/id_ed25519 \
+                    finguer-api.tar.gz \
+                    epgylzqu@87.98.230.129:/home/epgylzqu/deploy/finguer-staging/finguer-api.tar.gz
+
+            - name: Extract and deploy
+              run: |
+                  ssh \
+                    -o BatchMode=yes \
+                    -o IdentitiesOnly=yes \
+                    -i ~/.ssh/id_ed25519 \
+                    epgylzqu@87.98.230.129 'bash -s' <<'REMOTE'
+
+                  set -euo pipefail
+
+                  APP_DIR="/home/epgylzqu/api-staging.finguer.com"
+                  RELEASE_DIR="/home/epgylzqu/deploy/finguer-staging/release"
+                  PACKAGE="/home/epgylzqu/deploy/finguer-staging/finguer-api.tar.gz"
+
+                  mkdir -p "$RELEASE_DIR"
+
+                  find "$RELEASE_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+                  tar -xzf "$PACKAGE" -C "$RELEASE_DIR"
+
+                  command -v rsync >/dev/null 2>&1 || {
+                      echo "ERROR: rsync is not installed on the server."
+                      exit 1
+                  }
+
+                  rsync -a --delete \
+                    --exclude='.git/' \
+                    --exclude='.env.local' \
+                    --exclude='.env.*.local' \
+                    --exclude='var/' \
+                    --exclude='public/.well-known/' \
+                    --exclude='public/error_log' \
+                    "$RELEASE_DIR/" \
+                    "$APP_DIR/"
+
+                  cd "$APP_DIR"
+
+                  php bin/console cache:clear --env=prod --no-debug
+                  php bin/console cache:warmup --env=prod --no-debug
+
+                  php bin/console about --env=prod
+
+                  rm -rf "$RELEASE_DIR"
+                  rm -f "$PACKAGE"
+
+                  echo "Finguer API staging deployed successfully."
+
+                  REMOTE
+
+            - name: Remove SSH credentials
+              if: always()
+              run: rm -rf ~/.ssh
+
+    # ==========================================================
+    # 4. DEPLOY PRODUCTION
     # ==========================================================
 
     deploy-production:
@@ -197,7 +297,7 @@ jobs:
             - name: Download deployment artifact
               uses: actions/download-artifact@v4
               with:
-                  name: finguer-api-production
+                  name: finguer-api
 
             - name: Setup SSH
               env:
@@ -272,7 +372,7 @@ jobs:
                   rm -rf "$RELEASE_DIR"
                   rm -f "$PACKAGE"
 
-                  echo "Finguer API deployed successfully."
+                  echo "Finguer API production deployed successfully."
 
                   REMOTE
 
