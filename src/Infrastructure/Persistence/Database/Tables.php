@@ -20,7 +20,9 @@ final class Tables
     // Reserva
     public const PARKING_RESERVAS = 'parking_reservas';
     public const PARKING_RESERVAS_SERVICIOS = 'parking_reservas_servicios';
+    public const RESERVAS_NOTIFICACIONES = 'reservas_notificaciones';
 
     // Facturación
     public const FACTURAS = 'facturas';
+    public const PAGOS = 'pagos';
 }

@@ -31,4 +31,6 @@ interface ReservaRepositoryInterface
     public function actualizarDatosAnual(Reserva $reserva): void;
 
     public function actualizarDatosGenerales(Reserva $reserva): void;
+
+    public function findByLocalizadorForUpdate(string $localizador): ?Reserva;
 }

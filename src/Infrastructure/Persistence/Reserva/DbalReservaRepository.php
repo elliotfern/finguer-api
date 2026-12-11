@@ -321,4 +321,25 @@ final class DbalReservaRepository implements ReservaRepositoryInterface
             new \DateTimeZone(self::TIMEZONE),
         );
     }
+
+    public function findByLocalizadorForUpdate(string $localizador): ?Reserva
+    {
+        if (!$this->connection->isTransactionActive()) {
+            throw new \LogicException('La búsqueda bloqueada de una reserva requiere una transacción activa.');
+        }
+
+        $id = $this->connection->fetchOne(
+            sprintf(
+                'SELECT id
+            FROM %s
+            WHERE localizador = :localizador
+            LIMIT 1
+            FOR UPDATE',
+                Tables::PARKING_RESERVAS,
+            ),
+            ['localizador' => $localizador],
+        );
+
+        return false !== $id ? $this->findById((int) $id) : null;
+    }
 }

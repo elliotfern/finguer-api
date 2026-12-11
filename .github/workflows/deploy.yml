@@ -209,7 +209,7 @@ jobs:
                   printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
                   chmod 600 ~/.ssh/id_ed25519
 
-                  ssh-keyscan -H 87.98.230.129 >> ~/.ssh/known_hosts
+                  ssh-keyscan -H 185.207.224.45 >> ~/.ssh/known_hosts
                   chmod 600 ~/.ssh/known_hosts
 
             - name: Upload package
@@ -218,7 +218,7 @@ jobs:
                     -o BatchMode=yes \
                     -o IdentitiesOnly=yes \
                     -i ~/.ssh/id_ed25519 \
-                    epgylzqu@87.98.230.129 \
+                    epgylzqu@185.207.224.45 \
                     'mkdir -p /home/epgylzqu/deploy/finguer-staging'
 
                   scp \
@@ -226,7 +226,7 @@ jobs:
                     -o IdentitiesOnly=yes \
                     -i ~/.ssh/id_ed25519 \
                     finguer-api.tar.gz \
-                    epgylzqu@87.98.230.129:/home/epgylzqu/deploy/finguer-staging/finguer-api.tar.gz
+                    epgylzqu@185.207.224.45:/home/epgylzqu/deploy/finguer-staging/finguer-api.tar.gz
 
             - name: Extract and deploy
               run: |
@@ -234,7 +234,7 @@ jobs:
                     -o BatchMode=yes \
                     -o IdentitiesOnly=yes \
                     -i ~/.ssh/id_ed25519 \
-                    epgylzqu@87.98.230.129 'bash -s' <<'REMOTE'
+                    epgylzqu@185.207.224.45 'bash -s' <<'REMOTE'
 
                   set -euo pipefail
 
@@ -309,7 +309,7 @@ jobs:
                   printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
                   chmod 600 ~/.ssh/id_ed25519
 
-                  ssh-keyscan -H 87.98.230.129 >> ~/.ssh/known_hosts
+                  ssh-keyscan -H 185.207.224.45 >> ~/.ssh/known_hosts
                   chmod 600 ~/.ssh/known_hosts
 
             - name: Upload package
@@ -318,7 +318,7 @@ jobs:
                     -o BatchMode=yes \
                     -o IdentitiesOnly=yes \
                     -i ~/.ssh/id_ed25519 \
-                    epgylzqu@87.98.230.129 \
+                    epgylzqu@185.207.224.45 \
                     'mkdir -p /home/epgylzqu/deploy/finguer'
 
                   scp \
@@ -326,7 +326,7 @@ jobs:
                     -o IdentitiesOnly=yes \
                     -i ~/.ssh/id_ed25519 \
                     finguer-api.tar.gz \
-                    epgylzqu@87.98.230.129:/home/epgylzqu/deploy/finguer/finguer-api.tar.gz
+                    epgylzqu@185.207.224.45:/home/epgylzqu/deploy/finguer/finguer-api.tar.gz
 
             - name: Extract and deploy
               run: |
@@ -334,7 +334,7 @@ jobs:
                     -o BatchMode=yes \
                     -o IdentitiesOnly=yes \
                     -i ~/.ssh/id_ed25519 \
-                    epgylzqu@87.98.230.129 'bash -s' <<'REMOTE'
+                    epgylzqu@185.207.224.45 'bash -s' <<'REMOTE'
 
                   set -euo pipefail
 

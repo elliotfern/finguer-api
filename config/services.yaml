@@ -47,3 +47,26 @@ services:
             $merchantUrl: "%env(string:REDSYS_MERCHANT_URL)%"
             $urlOk: "%env(string:REDSYS_URL_OK)%"
             $urlKo: "%env(string:REDSYS_URL_KO)%"
+
+    App\Infrastructure\Pago\Redsys\RedsysVerificadorPago:
+        arguments:
+            $merchantCode: "%env(string:REDSYS_MERCHANT_CODE)%"
+            $terminal: "%env(string:REDSYS_TERMINAL)%"
+            $secretKey: "%env(string:REDSYS_SECRET_KEY)%"
+            $testMode: "%env(bool:REDSYS_TEST_MODE)%"
+
+    App\Domain\Pago\Service\VerificadorPagoInterface: '@App\Infrastructure\Pago\Redsys\RedsysVerificadorPago'
+
+    App\Application\Shared\Email\EmailSenderInterface:
+        alias: App\Infrastructure\Email\SymfonyEmailSender
+
+    App\Infrastructure\Email\SymfonyEmailSender:
+        arguments:
+            $fromEmail: "%env(string:MAIL_FROM)%"
+            $fromName: "%env(string:MAIL_FROM_NAME)%"
+
+    App\Domain\Notificacion\Repository\NotificacionRepositoryInterface:
+        alias: App\Infrastructure\Persistence\Notificacion\DbalNotificacionRepository
+
+    App\Application\Notificacion\Provider\DatosConfirmacionReservaProviderInterface:
+        alias: App\Infrastructure\Persistence\Notificacion\DbalDatosConfirmacionReservaProvider
